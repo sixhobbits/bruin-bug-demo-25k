@@ -6,7 +6,7 @@ set -eu
 cd "$(dirname "$0")"
 
 GOOD="${GOOD:-v0.11.587}"   # last release that loads correctly
-BAD="${BAD:-v0.11.663}"     # any release >= v0.11.592 reproduces
+BAD="${BAD:-v0.11.664}"     # any release >= v0.11.592 reproduces
 
 case "$(uname -s)_$(uname -m)" in
   Darwin_arm64)  ASSET="bruin_Darwin_arm64.tar.gz" ;;

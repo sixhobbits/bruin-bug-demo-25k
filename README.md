@@ -31,7 +31,7 @@ The asset declares its columns and has `enforce_schema: true`
 
 The DuckDB table contains the same rows as the DataFrame.
 
-## What I got
+## What I got (v0.11.664)
 
 The first 25,000 rows are correct. From row 25,000 on, each row has the
 timestamp of the row 25,000 positions earlier. All other columns are correct,
@@ -51,19 +51,19 @@ id      timestamp                 should be
 
 ## Experiments
 
-| bruin | rows | enforce_schema | result |
-|---|---|---|---|
-| v0.11.663 | 25,000 | true | correct |
-| v0.11.663 | 25,001 | true | 1 wrong row: row 25,000 has row 0's timestamp |
-| v0.11.663 | 30,000 | true | 5,000 wrong rows |
-| v0.11.663 | 30,000 | (absent) | correct |
-| v0.11.592 | 30,000 | true | 5,000 wrong rows — first broken release |
-| v0.11.587 | 25,001 | true | correct — last good release |
+| bruin | rows | result |
+|---|---|---|
+| v0.11.664 (latest) | 25,000 | correct |
+| v0.11.664 (latest) | 25,001 | broken — row 25,000 has row 0's timestamp |
+| v0.11.592 | 30,000 | broken — first bad release |
+| v0.11.587 | 25,001 | correct — last good release |
 
-Releases v0.11.588–591 were never published, so the change is between 587 and
-592. Same machine throughout: python 3.11, pandas 3.0.2, duckdb 1.5.2. Also
-happens with `merge` instead of `create+replace`, with or without NULLs in
-the timestamp column, and on both macOS arm64 and Linux x86_64.
+Releases 588–591 were never published, so the regression landed between 587
+and 592. Removing `enforce_schema: true` makes the same asset load correctly
+on every version, so that flag is required to trigger it. Also checked: same
+result with `merge` instead of `create+replace`, with or without NULLs in the
+timestamp column, on macOS arm64 and Linux x86_64. Same machine throughout:
+python 3.11, pandas 3.0.2, duckdb 1.5.2.
 
 ## Reproduce
 
@@ -73,14 +73,14 @@ Needs `curl` and [`uv`](https://astral.sh/uv):
 ./compare.sh
 ```
 
-downloads v0.11.587 and v0.11.663, runs the pipeline with both, and checks
+downloads v0.11.587 and v0.11.664, runs the pipeline with both, and checks
 the table:
 
 ```
 === bruin v0.11.587 ===
 OK: all 30000 rows kept their own timestamp
 
-=== bruin v0.11.663 ===
+=== bruin v0.11.664 ===
 CORRUPTED: 5000 of 30000 rows were loaded with another row's timestamp
 ```
 
