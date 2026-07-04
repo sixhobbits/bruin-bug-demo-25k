@@ -1,0 +1,4 @@
+repro.duckdb*
+logs/
+bin/
+.venv/
